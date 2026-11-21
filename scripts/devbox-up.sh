@@ -1,29 +1,36 @@
 #!/usr/bin/env bash
-# scripts/devbox-up.sh — démarre le dev container avec les variables de .env.
+# scripts/devbox-up.sh — start the dev container with the optional devbox image.
 #
-# La CLI devcontainers ne lit pas les fichiers .env : elle substitue
-# ${localEnv:VAR} depuis l'environnement du shell. Ce wrapper exporte .env
-# puis lance `devcontainer up`, pour ne pas figer les valeurs dans
-# `.devcontainer/devcontainer.json`.
+# The devcontainers CLI does not read .env files for image-based dev containers:
+# it substitutes ${localEnv:VAR} from the shell environment. This wrapper sources
+# .env.devbox (gitignored) when present and exports its variables before calling
+# `devcontainer up`:
+#   - DEVBOX_BASE_IMAGE : devbox image (default below)
+#   - DEVBOX_SSH_AUTH_SOCK : SSH agent socket inside the container
+#   - DEVBOX_SSH_RELAY_TARGET : optional host relay target (Docker Desktop)
+# Without .env.devbox the pinned default below applies. Launch through this
+# wrapper (bare `devcontainer up` only has the untagged devcontainer.json
+# default and would use :latest).
 #
-# Usage : ./scripts/devbox-up.sh [args devcontainer up]
-#   ex. : ./scripts/devbox-up.sh --remove-existing-container
+# Updating lazygit/NeoVim/configs = publish/pull a new devbox image, then:
+#   docker pull ghcr.io/busymoood/docker-ide:dev-jfi
+#   ./scripts/devbox-up.sh --remove-existing-container
+#
+# Usage: ./scripts/devbox-up.sh [devcontainer up args]
+#   e.g. ./scripts/devbox-up.sh --remove-existing-container
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-if [[ ! -f .env ]]; then
-  echo "ERREUR : .env absent — copier le modèle puis l'ajuster :" >&2
-  echo "  cp .env.example .env" >&2
-  exit 1
+if [[ -f .env.devbox ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env.devbox
+  set +a
 fi
 
-# Charge .env (format shell : KEY=valeur, guillemets acceptés, # commentaires).
-set -a
-# shellcheck disable=SC1091
-. ./.env
-set +a
-
-: "${DOTFILES_REPO:?DOTFILES_REPO manquant dans .env}"
+# Devbox base image: keep in sync with the devcontainer.json fallback.
+: "${DEVBOX_BASE_IMAGE:=ghcr.io/busymoood/docker-ide:dev-jfi}"
+export DEVBOX_BASE_IMAGE
 
 exec devcontainer up --workspace-folder . "$@"

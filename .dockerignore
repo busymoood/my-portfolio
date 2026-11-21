@@ -3,6 +3,7 @@ dist
 .git
 .github
 .env
+.env.devbox
 .DS_Store
 README.md
 AGENTS.md

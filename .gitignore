@@ -25,7 +25,8 @@ latex/my_cv.aux
 # === Secrets (jamais commités) ===
 .env
 .env.*
-!.env.example
+# ...mais le template du devcontainer reste versionné
+!.env.devbox.example
 deploy/.env
 deploy/docker-compose.override.yml
 
