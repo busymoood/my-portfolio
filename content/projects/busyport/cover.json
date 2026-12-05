@@ -1,0 +1,14 @@
+{
+  "out": "./cover.png",
+  "path": "~/projects/busyport",
+  "status": "active",
+  "label": "// terminal-first devbox",
+  "title": "Busyport",
+  "tagline": "Lightweight docker image as an IDE, 100% customizable.",
+  "stats": [
+    { "label": "Tools", "value": "NeoVim · tmux · zsh" }
+  ],
+  "footerLeft": "github.com/busymoood/Busyport",
+  "footerRight": "ghcr.io/busymoood/docker-ide",
+  "focalHtmlFile": "./cover-focal.html"
+}
