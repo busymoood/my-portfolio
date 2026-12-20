@@ -27,14 +27,14 @@ devcontainer exec --workspace-folder . zsh
 devcontainer exec --workspace-folder . npm run dev
 
 # Mise à jour : re-puller l'image devbox puis recréer le conteneur
-docker pull ghcr.io/busymoood/docker-ide:dev-jfi
+docker pull ghcr.io/busymoood/docker-ide:2.1.0
 ./scripts/devbox-up.sh --remove-existing-container
 ```
 
-Le wrapper source `.env.devbox` (gitignored, template `.env.devbox.example`)
-et exporte `DEVBOX_BASE_IMAGE` (défaut `:dev-jfi`), le socket SSH et la cible du
-relais. Un `devcontainer up` lancé sans le wrapper utilise le défaut non taggé
-(`:latest`) de `devcontainer.json` : préférer le wrapper.
+Le script et `devcontainer up` utilisent par défaut **Busyport 2.1.0**, fixé dans
+`devcontainer.json`. Seul le script charge `.env.devbox` (ignoré par Git, modèle
+`.env.devbox.example`) pour surcharger l’image via `DEVBOX_BASE_IMAGE` et
+configurer le socket SSH et la cible du relais.
 
 > La CLI réutilise l'image locale même si elle est périmée : faites `docker pull`
 > avant `devcontainer up` (sinon : outils d'une version antérieure).

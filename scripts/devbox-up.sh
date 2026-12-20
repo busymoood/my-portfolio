@@ -8,12 +8,10 @@
 #   - DEVBOX_BASE_IMAGE : devbox image (default below)
 #   - DEVBOX_SSH_AUTH_SOCK : SSH agent socket inside the container
 #   - DEVBOX_SSH_RELAY_TARGET : optional host relay target (Docker Desktop)
-# Without .env.devbox the pinned default below applies. Launch through this
-# wrapper (bare `devcontainer up` only has the untagged devcontainer.json
-# default and would use :latest).
+# Bare `devcontainer up` uses the same default but skips .env.devbox.
 #
 # Updating lazygit/NeoVim/configs = publish/pull a new devbox image, then:
-#   docker pull ghcr.io/busymoood/docker-ide:dev-jfi
+#   docker pull ghcr.io/busymoood/docker-ide:2.1.0
 #   ./scripts/devbox-up.sh --remove-existing-container
 #
 # Usage: ./scripts/devbox-up.sh [devcontainer up args]
@@ -29,8 +27,16 @@ if [[ -f .env.devbox ]]; then
   set +a
 fi
 
-# Devbox base image: keep in sync with the devcontainer.json fallback.
-: "${DEVBOX_BASE_IMAGE:=ghcr.io/busymoood/docker-ide:dev-jfi}"
-export DEVBOX_BASE_IMAGE
+# Leave the default in devcontainer.json. Split overrides at the last colon
+# only when it follows the last slash (the registry may include a port).
+if [[ -n "${DEVBOX_BASE_IMAGE:-}" ]]; then
+  if [[ "${DEVBOX_BASE_IMAGE##*/}" == *:* ]]; then
+    export DEVBOX_IMAGE_REPO="${DEVBOX_BASE_IMAGE%:*}"
+    export DEVBOX_IMAGE_TAG="${DEVBOX_BASE_IMAGE##*:}"
+  else
+    export DEVBOX_IMAGE_REPO="$DEVBOX_BASE_IMAGE"
+    export DEVBOX_IMAGE_TAG=latest
+  fi
+fi
 
 exec devcontainer up --workspace-folder . "$@"

@@ -12,7 +12,7 @@ jour au fil des phases — la table « État du projet » en tête fait foi).
 
 Utilise le conteneur devbox : suivre `devbox-install-agents.md` (ne pas
 configurer l'environnement à la main). Image
-`ghcr.io/busymoood/docker-ide:dev-jfi` (surchargeable via `DEVBOX_BASE_IMAGE`
+`ghcr.io/busymoood/docker-ide:2.1.0` (surchargeable via `DEVBOX_BASE_IMAGE`
 dans `.env.devbox`, lancé par `./scripts/devbox-up.sh`) · utilisateur `dev` ·
 workspace `/workspace` · configs zsh/tmux/NeoVim **intégrées à l'image** (aucun
 clone ni repo de dotfiles au démarrage) · état persistant dans le volume

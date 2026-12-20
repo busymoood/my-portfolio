@@ -1,95 +1,28 @@
-// .devcontainer/devcontainer.json — configurable base image + OvalBot toolchain.
+// .devcontainer/devcontainer.json — published devbox image + portfolio tools.
 //
-// The base image defaults to Ubuntu 24.04 (see .devcontainer/Dockerfile); set
-// DEVBOX_BASE_IMAGE in .env.devbox and use ./scripts/devbox-up.sh to select a
-// personal devbox image. The Dockerfile adds Rust, Node, the SQLite client
-// and the native dependencies of the workspace in both cases.
-
+// With the devbox base, its `devcontainer.metadata` label already provides the
+// state volumes (devbox-home, devbox-docker), the host Docker socket,
+// SSH_AUTH_SOCK and the bootstrap (devbox-agent-relay + onstart). This file
+// therefore only declares the project's own needs.
 {
-  "name": "porfolio devbox",
-  "build": {
-    "dockerfile": "Dockerfile",
-    "context": "..",
-    "args": {
-      // No tag in the default: ${localEnv:VAR:default} splits on ':' and keeps
-      // only the first segment. ./scripts/devbox-up.sh passes the pinned value.
-      "DEVBOX_BASE_IMAGE": "${localEnv:DEVBOX_BASE_IMAGE:ubuntu}"
-    }
-  },
+  "name": "portfolio devbox",
+  // The CLI truncates localEnv defaults at ':', so keep the tag separate.
+  "image": "${localEnv:DEVBOX_IMAGE_REPO:ghcr.io/busymoood/docker-ide}:${localEnv:DEVBOX_IMAGE_TAG:2.1.0}",
   "remoteUser": "dev",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
   "workspaceFolder": "/workspace",
-  // gh (GitHub CLI), client Docker via le socket de l'hôte.
+  // gh (GitHub CLI), Node, Docker client via the host socket.
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "22" },
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
   },
   "containerEnv": {
-    "SSH_AUTH_SOCK": "${localEnv:DEVBOX_SSH_AUTH_SOCK:/tmp/ssh-agent.sock}"
+    "PLAYWRIGHT_BROWSERS_PATH": "/home/dev/.local/ms-playwright"
   },
-  "mounts": [
-    // Tool state, shared with the devbox.sh sessions (keep the literal name).
-    "source=devbox-home,target=/home/dev/.local,type=volume"
-  ],
-  // Dev ports on the host loopback: 3000 = Axum backend / built SvelteKit app,
-  // 5173 = Vite dev server. `appPort` is what the devcontainers CLI publishes
-  // (equivalent to docker -p); `forwardPorts` is honored by editor clients
-  // such as VS Code but ignored by the CLI.
+  // Dev ports on the host loopback: 4321 is published by the CLI (`runArgs`),
+  // `forwardPorts` is what editor clients such as VS Code honor.
   "runArgs": ["--publish", "127.0.0.1:4321:4321"],
   "forwardPorts": [4321],
-  // Each start, when the personal image provides them: recreate the SSH agent
-  // socket (Docker Desktop) then re-run the local bootstrap (tool-state volume,
-  // agent check). Both are absent from the Ubuntu default — hence the guards.
-  "postStartCommand": "if command -v devbox-agent-relay >/dev/null 2>&1; then devbox-agent-relay start; fi; if command -v onstart >/dev/null 2>&1; then onstart --no-shell; fi"
+  "postCreateCommand": "bash /workspace/scripts/devbox-bootstrap.sh create"
 }
-
-
-
-// .devcontainer/devcontainer.json — conteneur « devbox »
-// Source de vérité :: aucun
-// clone de dotfiles au démarrage. L'état des outils (plugins nvim, Mason, auth
-// opencode, browsers Playwright) persiste dans le volume `devbox-home`.
-// Aucune clé privée ne vit dans le conteneur — l'agent SSH de l'hôte est exposé
-// par `devbox-agent-relay` (image) : montage direct sur Docker natif, relais TCP
-// sur Docker Desktop.
-// {
-//   "name": "devbox",
-//   // Image devbox configurable (même principe qu'OvalBot/relic-core) : le wrapper
-//   // ./scripts/devbox-up.sh exporte DEVBOX_BASE_IMAGE (défaut :dev-jfi). Pas de
-//   // tag dans le défaut ci-dessous car le CLI coupe ${localEnv:VAR:défaut} au
-//   // premier ':' ; un `devcontainer up` lancé sans le wrapper utilise :latest.
-//   "image": "${localEnv:DEVBOX_BASE_IMAGE:ghcr.io/busymoood/docker-ide}",
-//   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
-//   "workspaceFolder": "/workspace",
-//   // Compléments sur l'image (absents d'elle) : Node 22 (build du site Astro),
-//   // gh (GitHub CLI), client Docker via le socket de l'hôte.
-//   "features": {
-//     "ghcr.io/devcontainers/features/node:1": { "version": "22" },
-//     "ghcr.io/devcontainers/features/github-cli:1": {},
-//     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
-//   },
-//   "containerEnv": {
-//     // L'agent SSH de l'hôte (Bitwarden) est forwarded dans le conteneur.
-//     "GIT_SSH_COMMAND": "ssh -o StrictHostKeyChecking=accept-new",
-//     "SSH_AUTH_SOCK": "${localEnv:DEVBOX_SSH_AUTH_SOCK:/tmp/ssh-agent.sock}",
-//     // Cible TCP du relais hôte (Docker Desktop). Défaut vide : devbox-agent-relay
-//     // utilise host.docker.internal:4242. Le CLI couperait au ':' si on mettait
-//     // l'adresse complète dans le défaut, d'où la variable surchargeable.
-//     "DEVBOX_SSH_RELAY_TARGET": "${localEnv:DEVBOX_SSH_RELAY_TARGET:}",
-//     // Browsers Playwright dans le volume persistant (state devbox-home)
-//     "PLAYWRIGHT_BROWSERS_PATH": "/home/dev/.local/ms-playwright"
-//   },
-//   "mounts": [
-//     // État persistant des outils, partagé avec les autres sessions devbox.
-//     "source=devbox-home,target=/home/dev/.local,type=volume"
-//   ],
-//   // Port 4321 publié sur loopback (Astro). `runArgs` fait le `docker -p`
-//   // pour la CLI ; `forwardPorts` sert les clients éditeur (VS Code).
-//   "runArgs": ["--publish", "127.0.0.1:4321:4321"],
-//   "forwardPorts": [4321],
-//   // Provisionnement du projet (playwright, chromium) — une fois par création.
-//   "postCreateCommand": "bash /workspace/scripts/devbox-bootstrap.sh create",
-//   // Chaque démarrage : relais de l'agent SSH puis bootstrap local (volume, agent).
-//   "postStartCommand": "bash /workspace/scripts/devbox-bootstrap.sh start"
-// }

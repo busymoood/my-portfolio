@@ -9,7 +9,7 @@
 |---|---|---|
 | 0 — Atelier agentique | ✅ Réalisée | Init git local (`main`, sans remote), devcontainer + `.opencode/` (skills, commands, AGENTS.md), CI PDF existante migrée |
 | 1 — Squelette | ✅ Réalisée | Astro navigable bilingue (`/` + `/fr/`), pages `cv`/`projects`/`blog`/`404`, layouts + design tokens Kanagawa, collections zod strictes, contenus factices (2 projets placeholder + 2 billets brouillon), lint + build verts |
-| 2 — Contenus réels | ✅ Réalisée | 3 fiches EN (relic-core, Ovalbot, Relic Hardware Guide) avec couvertures 16:9 dark, ordre éditorial sur `/projects`, repli « traduction à venir » sur `/fr` ; CV LaTeX conservé tel quel (pas de variante FR) |
+| 2 — Contenus réels | ✅ Réalisée | 4 fiches EN (relic-core, Ovalbot, Relic Hardware Guide, Busyport) avec couvertures 16:9 dark, ordre éditorial sur `/projects`, repli « traduction à venir » sur `/fr` ; CV LaTeX conservé tel quel (pas de variante FR) |
 | 3 — Blog | ✅ Réalisée | Billets routés par langue (une URL par billet), brouillons exclus du build de production (404 en prod, visibles en dev), extraits dans l'index, état vide et repli inter-langue ; blog vide au lancement |
 | 4 — Infra | ✅ Réalisée | `site.yml` : lint, build **amd64 + arm64** sur runners natifs, smoke test avant publication, merge du manifeste et push GHCR (package public) ; PDF téléchargé de la dernière Release `cv-*` (repli si absente) ; page `/cv` sans lien mort ; compose aligné sur l'image publiée et raccordé au réseau du tunnel Cloudflare existant. Pas de job de déploiement : la cible tire l'image, le tunnel est géré hors de cette stack. |
 | 5 — Qualité & lancement | ⏳ À faire | Audits, 404, sitemap, tunnel en prod, DNS `ficaud.xyz` |
@@ -298,13 +298,14 @@ myPortfolio/               # nouveau repo (init local fait, remote à créer)
 
 ### 7.3 Projets initiaux du portfolio (matière de la Phase 2)
 
-Les **3 fiches** à créer (via `/add-project`, en anglais, description détaillée). Matière première extraite des README — à approfondir dans le dev container (lecture des doc/, CHANGELOG, historique git, captures) avant rédaction :
+Les **4 fiches** à créer (via `/add-project`, en anglais, description détaillée). Matière première extraite des README — à approfondir dans le dev container (lecture des doc/, CHANGELOG, historique git, captures) avant rédaction :
 
 | # | Repo | Ce que c'est (seed) | Frontmatter cible |
 |---|---|---|---|
 | 1 | **`ficaud/relic-core`** | **Firmware ESP32 (Zephyr RTOS v4.5, C)** implémentant *Shamir's Secret Sharing* sur GF(2⁸) — secrets (mots de passe, seed phrases) découpés en 5 parts, 3 requises pour restaurer. **100% offline** (AP Wi-Fi + portail web captif), QR codes (génération Nayuki réduite ; décodage via ses forks `relic-quirc` & `relic-zxing-cpp`), web flasher navigateur, démo **WASM** hébergée sur GitHub Pages. CI build + coverage. 201 commits, GPL-3.0. | langs `["C", "Zephyr"]`, demo : `https://ficaud.github.io/relic-core/`, status active |
 | 2 | **`ficaud/relic-hw`** | **Docs MkDocs** (GitHub Pages) : guide pas-à-pas pour débutants construisant le boîtier Relic physique qui héberge relic-core. Sœur du projet 1 — lien croisé entre les deux fiches. 54 commits, Python/MkDocs + CI Pages. | langs `["Python", "MkDocs"]`, demo : `https://ficaud.github.io/relic-hw`, status active |
 | 3 | **`ficaud/Ovalbot`** | **App production en service** : Rust/Axum + SvelteKit + SQLite, **hébergée sur Raspberry Pi arm64**. Surveille le TOP14 (dates de matchs + revente de places), notifie (Resend + bot Telegram), coffre-fort de credentials boutique (AES-256-GCM/HKDF), scanner + checkout bot en Phases, waitlist 10 personnes. Multi-arch arm64/amd64. En ligne sur `ovalbot.ficaud.xyz` (même famille de domaine que le site). 135 commits, CI ci/deploy + codecov, GPL-3.0. | langs `["Rust", "TypeScript"]`, repo + demo : `https://ovalbot.ficaud.xyz/`, status active |
+| 4 | **`busymoood/Busyport`** | **Image Docker IDE multi-arch** (Ubuntu 24.04, amd64 + arm64, GHCR) : NeoVim/LazyVim, tmux, zsh, LazyGit, OpenCode, Docker CLI + compose/buildx — configs personnelles **cuites dans l'image** (`/opt/devbox-config` + symlinks, aucun clone réseau au démarrage), bootstrap `onstart` (volumes d'état, agent SSH, GID du socket Docker), relais d'agent SSH, CI Buildx/QEMU → GHCR. Utilisée comme devbox du présent site. | langs `["Shell", "Dockerfile", "Lua"]`, demo : `null`, status active |
 
 **À faire dans le container (Phase 2, par l'agent)** :
 1. Ciler en profondeur chaque repo (README + `doc/`, CHANGELOG, workflows, histoire git) pour du contenu technique vérifié — pas de paraphrase du README.
