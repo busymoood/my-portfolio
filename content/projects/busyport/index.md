@@ -1,9 +1,9 @@
 ---
 title: "Busyport"
-summary: "A multi-arch Docker image that turns any host into a terminal-first dev environment."
+summary: "Lightweight, portable, and customizable terminal IDE powered by Docker."
 status: "active"
 period: "Nov 2026 – present"
-languages: ["Shell", "Dockerfile", "Lua"]
+languages: ["Rust", "Dockerfile", "Lua"]
 repo: "https://github.com/busymoood/Busyport"
 demo: null
 cover: "./cover.png"
@@ -11,9 +11,13 @@ cover: "./cover.png"
 
 ## Overview
 
-Busyport is the Docker image I use as my development environment. It ships the whole terminal stack I work in — NeoVim with LazyVim, aichat, tmux, zsh, LazyGit, OpenCode and the Docker CLI — on top of Ubuntu 24.04, built for both amd64 and arm64, and published to GHCR.
+Busyport is the repository where I manage all my Docker images. It lets me easily deploy a terminal-based IDE for Rust, C, or other languages, or spin up a minimal working setup for note-taking.
 
-The same image runs as a Dev Container on a laptop, or as a long-lived container on a VPS or a Raspberry Pi.
+It ships with a CLI manager that makes it easy to handle the Docker images related to my IDE(s), all running in a Docker container that can be installed on whatever OS I'm using — whether that's Windows, WSL2 on Windows, an x86 VPS, or a Raspberry Pi. The only requirement is Docker.
+
+Busygo is the script that can install the image I need, link my AI-related API keys to it, and then get its status, restart, update, or stop the container if needed.
+
+The same image can run as a Dev Container on a laptop or as a long-lived container on a VPS or Raspberry Pi.
 
 ## Why
 
@@ -25,17 +29,40 @@ Busyport was born out of that. The configs must live in the image rather than be
 
 ## How it works
 
-The image is built on Ubuntu 24.04 and bundles the tools I use every day: NeoVim with LazyVim, aichat, tmux, zsh, LazyGit, OpenCode, the Docker CLI and a few command-line utilities and modern ai tools. It is built for both amd64 and arm64, so the same image runs on a laptop, a VPS or a Raspberry Pi.
+Everything is built from a single Dockerfile on Ubuntu 24.04, with three profiles sharing the same base stages:
 
-My personal configs are copied into the image at build time. The container therefore starts with everything already in place, without cloning a dotfiles repository or reinstalling the toolchain. What changes between sessions (editor plugins, language servers, credentials) is kept in Docker volumes, so it survives when the container is recreated.
+- The default IDE (`latest`),
+- A Rust IDE (`rust`) with rustup, Cargo, rust-analyzer, rustfmt and Clippy,
+- A minimal Notes environment (`notes`) with a Neovim Markdown/Obsidian workflow and spell checking.
 
-A small startup script smooths out the differences between hosts: it prepares those volumes, makes the forwarded SSH agent available and connects the container to the host's Docker daemon. The image provides the tools, the volumes preserve the state, and the script adapts to the machine it lands on.
+The IDE bundles Neovim/LazyVim, tmux, zsh with Oh My Zsh, LazyGit, AIChat and Busyport AI actions, OpenCode V2, the Docker CLI with Compose and Buildx, and the command-line tools I use daily (`rg`, `fd`, `fzf`, `jq`, `tree-sitter`, `clangd`, …).
 
-CI rebuilds and publishes the image to GHCR for both architectures, so a new version is always one `docker pull` away.
+My configs are versioned in the repository and baked into the image at build time under `/opt/devbox-config`, then symlinked into `$HOME`. A container therefore starts with its configs already in place: no dotfiles clone or toolchain install at startup.
 
-You can test it out today if you want so! 
+The host side is BusyGo, a small Rust CLI (`busygo start`, `busygo shell`, `busygo status`, `busygo update`, `busygo recreate`). It creates and replaces the containers, bind-mounts your project folder at `/workspace` (or your notes at `/notes`), plus a host share at `/host-home` for the IDE profiles, and passes the optional env file.
+
+An idempotent startup script runs on every container start. It fixes ownership of freshly created volumes, seeds persistent Git config and known hosts, picks up the forwarded SSH agent, and aligns the group ID of the mounted Docker socket so `dev` can use it without `sudo`.
+
+CI builds the images natively on AMD64 and ARM64 runners, runs integration tests against the candidate digests, then assembles the multi-platform indexes and publishes them to GHCR.
+
 ## Running it
 
-In a project, the image is referenced from `.devcontainer/devcontainer.json`, with named volumes for tool state and Docker credentials, plus the host socket mounted in. On a remote host, the same image runs as a `docker run` container that you enter with `docker exec`.
+To download the Busygo CLI and try out Busyport, here is the install command:
 
-Everything is documented in the project's readme.
+```bash
+curl -fsSL https://github.com/busymoood/Busyport/releases/latest/download/install.sh | sh
+```
+
+Then start the default image with:
+
+```bash
+busygo start
+```
+
+Finally, enter it with:
+
+```bash
+busygo shell
+```
+
+For more information, take a look at the Busyport GitHub Pages website: [Busyport](https://busymoood.github.io/Busyport/)
