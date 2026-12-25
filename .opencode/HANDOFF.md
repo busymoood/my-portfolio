@@ -21,7 +21,7 @@ Lis ceci AVANT de commencer, puis acte-toi des conventions de `AGENTS.md`
 
 ## Environnement du container (tu y es)
 
-- **Image devbox** `ghcr.io/busymoood/docker-ide:2.1.0` (surchargeable via
+- **Image devbox** `ghcr.io/busymoood/docker-ide:2.2.0` (surchargeable via
   `DEVBOX_BASE_IMAGE` dans `.env.devbox`) : Ubuntu 24.04 +
   **Node LTS 22** (feature) + Python 3 + **neovim** (dernière stable) +
   **lazygit** + **opencode** + tmux/zsh/rg/fd/fzf/jq/build-essential.
@@ -38,7 +38,7 @@ Lis ceci AVANT de commencer, puis acte-toi des conventions de `AGENTS.md`
   appelé par le devcontainer.
 - **Lancement** : `./scripts/devbox-up.sh` puis
   `devcontainer exec --workspace-folder . zsh`. Le wrapper source `.env.devbox`
-  (optionnel) et accepte `DEVBOX_BASE_IMAGE` (défaut `:2.1.0`) ; les configs sont
+  (optionnel) et accepte `DEVBOX_BASE_IMAGE` (défaut `:2.2.0`) ; les configs sont
   dans l'image. Mise à jour lazygit/NeoVim = pull la nouvelle image + recréer.
 - **Agent SSH** : géré par `devbox-agent-relay` (image) — montage direct sur
   Docker natif, relais TCP sur Docker Desktop. Si `ssh-add -l` échoue dans le

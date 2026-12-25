@@ -12,7 +12,7 @@ jour au fil des phases — la table « État du projet » en tête fait foi).
 
 Utilise le conteneur devbox : suivre `devbox-install-agents.md` (ne pas
 configurer l'environnement à la main). Image
-`ghcr.io/busymoood/docker-ide:2.1.0` (surchargeable via `DEVBOX_BASE_IMAGE`
+`ghcr.io/busymoood/docker-ide:2.2.0` (surchargeable via `DEVBOX_BASE_IMAGE`
 dans `.env.devbox`, lancé par `./scripts/devbox-up.sh`) · utilisateur `dev` ·
 workspace `/workspace` · configs zsh/tmux/NeoVim **intégrées à l'image** (aucun
 clone ni repo de dotfiles au démarrage) · état persistant dans le volume
@@ -21,9 +21,9 @@ privée dans le conteneur). Mettre à jour lazygit/NeoVim = pull une nouvelle
 image devbox puis recréer le conteneur. L'agent SSH est géré par
 `devbox-agent-relay` (image) ; Node 22,
 Playwright/Chromium et le reste du surplus projet sont posés par
-`scripts/devbox-bootstrap.sh` (appelé par le devcontainer) ; `gh` et la CLI
-Docker viennent des features du devcontainer. Pas de toolchain LaTeX dans le
-conteneur : le PDF du CV reste compilé en CI.
+`scripts/devbox-bootstrap.sh` (appelé par le devcontainer) ; `gh` vient de la
+feature du devcontainer, la CLI Docker et le socket hôte de l'image. Pas de
+toolchain LaTeX dans le conteneur : le PDF du CV reste compilé en CI.
 
 ## Structure du repo
 

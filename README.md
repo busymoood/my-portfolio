@@ -27,11 +27,11 @@ devcontainer exec --workspace-folder . zsh
 devcontainer exec --workspace-folder . npm run dev
 
 # Mise à jour : re-puller l'image devbox puis recréer le conteneur
-docker pull ghcr.io/busymoood/docker-ide:2.1.0
+docker pull ghcr.io/busymoood/docker-ide:2.2.0
 ./scripts/devbox-up.sh --remove-existing-container
 ```
 
-Le script et `devcontainer up` utilisent par défaut **Busyport 2.1.0**, fixé dans
+Le script et `devcontainer up` utilisent par défaut **Busyport 2.2.0**, fixé dans
 `devcontainer.json`. Seul le script charge `.env.devbox` (ignoré par Git, modèle
 `.env.devbox.example`) pour surcharger l’image via `DEVBOX_BASE_IMAGE` et
 configurer le socket SSH et la cible du relais.

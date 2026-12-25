@@ -11,7 +11,7 @@
 # Bare `devcontainer up` uses the same default but skips .env.devbox.
 #
 # Updating lazygit/NeoVim/configs = publish/pull a new devbox image, then:
-#   docker pull ghcr.io/busymoood/docker-ide:2.1.0
+#   docker pull ghcr.io/busymoood/docker-ide:2.2.0
 #   ./scripts/devbox-up.sh --remove-existing-container
 #
 # Usage: ./scripts/devbox-up.sh [devcontainer up args]

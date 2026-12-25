@@ -1,21 +1,20 @@
 // .devcontainer/devcontainer.json — published devbox image + portfolio tools.
 //
 // With the devbox base, its `devcontainer.metadata` label already provides the
-// state volumes (devbox-home, devbox-docker), the host Docker socket,
-// SSH_AUTH_SOCK and the bootstrap (devbox-agent-relay + onstart). This file
-// therefore only declares the project's own needs.
+// state volumes (devbox-home, devbox-docker), the host Docker socket, the
+// Docker CLI, SSH_AUTH_SOCK and the bootstrap (devbox-agent-relay + onstart).
+// This file therefore only declares the project's own needs.
 {
   "name": "portfolio devbox",
   // The CLI truncates localEnv defaults at ':', so keep the tag separate.
-  "image": "${localEnv:DEVBOX_IMAGE_REPO:ghcr.io/busymoood/docker-ide}:${localEnv:DEVBOX_IMAGE_TAG:2.1.0}",
+  "image": "${localEnv:DEVBOX_IMAGE_REPO:ghcr.io/busymoood/docker-ide}:${localEnv:DEVBOX_IMAGE_TAG:2.2.0}",
   "remoteUser": "dev",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
   "workspaceFolder": "/workspace",
-  // gh (GitHub CLI), Node, Docker client via the host socket.
+  // gh (GitHub CLI) and Node 22 for the Astro build; Docker comes from the image.
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "22" },
-    "ghcr.io/devcontainers/features/github-cli:1": {},
-    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   "containerEnv": {
     "PLAYWRIGHT_BROWSERS_PATH": "/home/dev/.local/ms-playwright"
